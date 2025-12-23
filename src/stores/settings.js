@@ -1,11 +1,18 @@
 import { ref, reactive } from 'vue'
 
 // 默认配置（从环境变量读取）
+// 支持双模型：中文菜系用中文模型，国际菜系用 Gemini
 const getDefaultSettings = () => ({
     textGeneration: {
-        baseUrl: import.meta.env.VITE_TEXT_GENERATION_BASE_URL,
-        apiKey: import.meta.env.VITE_TEXT_GENERATION_API_KEY,
-        model: import.meta.env.VITE_TEXT_GENERATION_MODEL,
+        // OpenRouter 统一入口
+        baseUrl: import.meta.env.VITE_OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1/',
+        apiKey: import.meta.env.VITE_OPENROUTER_API_KEY || import.meta.env.VITE_TEXT_GENERATION_API_KEY,
+        // 中文菜系模型（MiniMax M2.1 - 性价比高，中文优秀）
+        chineseModel: import.meta.env.VITE_CHINESE_MODEL || 'minimax/minimax-m2.1',
+        // 国际菜系模型（Gemini 3 Flash Preview - 多语言思维模型）
+        internationalModel: import.meta.env.VITE_INTERNATIONAL_MODEL || 'google/gemini-3-flash-preview',
+        // 兼容旧配置
+        model: import.meta.env.VITE_TEXT_GENERATION_MODEL || 'deepseek/deepseek-chat',
         temperature: parseFloat(import.meta.env.VITE_TEXT_GENERATION_TEMPERATURE) || 0.7,
         timeout: parseInt(import.meta.env.VITE_TEXT_GENERATION_TIMEOUT) || 300000
     },
@@ -21,9 +28,11 @@ const getLatestEnvSettings = () => {
     // 强制重新读取环境变量
     return {
         textGeneration: {
-            baseUrl: import.meta.env.VITE_TEXT_GENERATION_BASE_URL,
-            apiKey: import.meta.env.VITE_TEXT_GENERATION_API_KEY,
-            model: import.meta.env.VITE_TEXT_GENERATION_MODEL,
+            baseUrl: import.meta.env.VITE_OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1/',
+            apiKey: import.meta.env.VITE_OPENROUTER_API_KEY || import.meta.env.VITE_TEXT_GENERATION_API_KEY,
+            chineseModel: import.meta.env.VITE_CHINESE_MODEL || 'minimax/minimax-m2.1',
+            internationalModel: import.meta.env.VITE_INTERNATIONAL_MODEL || 'google/gemini-3-flash-preview',
+            model: import.meta.env.VITE_TEXT_GENERATION_MODEL || 'deepseek/deepseek-chat',
             temperature: parseFloat(import.meta.env.VITE_TEXT_GENERATION_TEMPERATURE) || 0.7,
             timeout: parseInt(import.meta.env.VITE_TEXT_GENERATION_TIMEOUT) || 300000
         },

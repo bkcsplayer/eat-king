@@ -1,4 +1,4 @@
-# 🍳 一饭封神
+# 🍳 神厨志
 
 > 🚀 **Vibe Coding**  
 > 通过 Kiro 编辑器，实现了从需求分析、架构设计到代码实现的全流程开发。
@@ -6,7 +6,7 @@
 
 基于 AI 的智能菜谱生成平台，支持中华八大菜系 + 国际料理，提供营养分析、酒水推荐、菜谱效果图生成等功能。
 
-[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-一饭封神-yellow?style=for-the-badge)](https://eat.lz-t.top/)
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-神厨志-yellow?style=for-the-badge)](https://eat.lz-t.top/)
 [![Vercel](https://img.shields.io/badge/🚀_Vercel-yffs.vercel.app-black?style=for-the-badge&logo=vercel)](https://yffs.vercel.app/)
 [![Netlify](https://img.shields.io/badge/🌐_Netlify-whattoeatai.netlify.app-00C7B7?style=for-the-badge&logo=netlify)](https://whattoeatai.netlify.app/)
 [![GitHub](https://img.shields.io/badge/GitHub-liu--ziting/what--to--eat-black?style=for-the-badge&logo=github)](https://github.com/liu-ziting/what-to-eat)
@@ -106,19 +106,40 @@ npm run preview
 > **🌟 模型推荐**: 建议使用高质量 AI 大模型获得更好的菜谱生成效果！不同模型的创意风格和专业程度差异显著。
 
 ```env
-# 菜谱生成模型配置（文本生成）
-VITE_TEXT_GENERATION_BASE_URL=https://api.302ai.cn/v1/
-VITE_TEXT_GENERATION_API_KEY=************
-VITE_TEXT_GENERATION_MODEL=doubao-1.5-pro-32k
+# ============ OpenRouter 统一配置 ============
+VITE_OPENROUTER_BASE_URL=https://openrouter.ai/api/v1/
+VITE_OPENROUTER_API_KEY=sk-or-v1-xxxxx   # 你的 OpenRouter API Key
+
+# ============ 智能双模型配置 ============
+# 中文菜系（川菜、粤菜、鲁菜等）使用中文优化模型
+VITE_CHINESE_MODEL=deepseek/deepseek-chat
+# 国际菜系（日式、意式、法式等）使用多语言模型
+VITE_INTERNATIONAL_MODEL=google/gemini-2.0-flash-001
+
+# ============ 通用配置 ============
 VITE_TEXT_GENERATION_TEMPERATURE=0.7
 VITE_TEXT_GENERATION_TIMEOUT=300000
 
-# 图片生成模型配置
-VITE_IMAGE_GENERATION_BASE_URL=https://open.bigmodel.cn/api/paas/v4/images/generations
-VITE_IMAGE_GENERATION_API_KEY=******************
-VITE_IMAGE_GENERATION_MODEL=cogview-3-flash
+# ============ 图片生成 ============
+# 方式A: OpenRouter + DALL-E 3
+VITE_IMAGE_GENERATION_BASE_URL=https://openrouter.ai/api/v1/images/generations
+VITE_IMAGE_GENERATION_API_KEY=sk-or-v1-xxxxx
+VITE_IMAGE_GENERATION_MODEL=openai/dall-e-3
 
+# 方式B: 智谱 CogView-3 (备选)
+# VITE_IMAGE_GENERATION_BASE_URL=https://open.bigmodel.cn/api/paas/v4/images/generations
+# VITE_IMAGE_GENERATION_API_KEY=your_zhipu_api_key
+# VITE_IMAGE_GENERATION_MODEL=cogview-3-flash
 ```
+
+### 🎯 智能模型选择
+
+系统会根据菜系自动选择最适合的 AI 模型：
+
+| 菜系类型 | 使用模型 | 说明 |
+|----------|----------|------|
+| 中华八大菜系 | DeepSeek | 中文理解优秀，性价比高 |
+| 日式、韩式、意式、法式等 | Gemini | 多语言支持，国际菜品理解好 |
 
 ### ⚙️ 动态配置系统
 

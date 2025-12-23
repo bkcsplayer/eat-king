@@ -1,35 +1,42 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
-import Home from './views/Home.vue'
-import About from './views/About.vue'
-import TodayEat from './views/TodayEat.vue'
-import TableDesign from './views/TableDesign.vue'
-import Favorites from './views/Favorites.vue'
-import Gallery from './views/Gallery.vue'
-import HowToCook from './views/HowToCook.vue'
-import SauceDesign from './views/SauceDesign.vue'
-import FortuneCooking from './views/FortuneCooking.vue'
-import SettingsDemo from './views/SettingsDemo.vue'
+// 移动端页面
+import LoginMobile from './views/LoginMobile.vue'
+import HomeMobile from './views/HomeMobile.vue'
+import TodayEatMobile from './views/TodayEatMobile.vue'
+import FavoritesMobile from './views/FavoritesMobile.vue'
+import AboutMobile from './views/AboutMobile.vue'
 import { autoRefreshEnvSettings } from './utils/envWatcher'
 import './style.css'
+import './styles/mobile.css'
 
 const routes = [
-    { path: '/', component: Home },
-    { path: '/about', component: About },
-    { path: '/today-eat', component: TodayEat },
-    { path: '/table-design', component: TableDesign },
-    { path: '/favorites', component: Favorites },
-    { path: '/gallery', component: Gallery },
-    { path: '/how-to-cook', component: HowToCook },
-    { path: '/sauce-design', component: SauceDesign },
-    { path: '/fortune-cooking', component: FortuneCooking },
-    { path: '/settings-demo', component: SettingsDemo }
+    { path: '/login', component: LoginMobile, meta: { requiresAuth: false } },
+    { path: '/', component: HomeMobile, meta: { requiresAuth: true } },
+    { path: '/today-eat', component: TodayEatMobile, meta: { requiresAuth: true } },
+    { path: '/favorites', component: FavoritesMobile, meta: { requiresAuth: true } },
+    { path: '/about', component: AboutMobile, meta: { requiresAuth: true } }
 ]
 
 const router = createRouter({
     history: createWebHistory(),
     routes
+})
+
+// 路由守卫 - 登录验证
+router.beforeEach((to, _from, next) => {
+    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true'
+    
+    if (to.meta.requiresAuth && !isLoggedIn) {
+        // 需要登录但未登录，跳转到登录页
+        next('/login')
+    } else if (to.path === '/login' && isLoggedIn) {
+        // 已登录访问登录页，跳转到首页
+        next('/')
+    } else {
+        next()
+    }
 })
 
 // 初始化应用

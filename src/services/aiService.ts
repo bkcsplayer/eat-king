@@ -13,9 +13,9 @@ import type {
     CoupleFortuneParams,
     NumberFortuneParams
 } from '@/types'
-import { getTextGenerationConfig } from '@/utils/apiConfig'
+import { getTextGenerationConfig, getTextGenerationConfigByCuisine } from '@/utils/apiConfig'
 
-// 创建动态axios实例
+// 创建动态axios实例（通用）
 const createAiClient = () => {
     const config = getTextGenerationConfig()
     return axios.create({
@@ -28,6 +28,23 @@ const createAiClient = () => {
     })
 }
 
+// 创建根据菜系选择模型的axios实例
+const createAiClientByCuisine = (cuisineName: string) => {
+    const config = getTextGenerationConfigByCuisine(cuisineName)
+    console.log(`🍳 菜系: ${cuisineName} → 使用模型: ${config.model} (${config._modelType})`)
+    return {
+        client: axios.create({
+            baseURL: config.baseUrl,
+            timeout: config.timeout,
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${config.apiKey}`
+            }
+        }),
+        config
+    }
+}
+
 /**
  * 调用AI接口生成菜谱
  * @param ingredients 食材列表
@@ -37,8 +54,8 @@ const createAiClient = () => {
  */
 export const generateRecipe = async (ingredients: string[], cuisine: CuisineType, customPrompt?: string): Promise<Recipe> => {
     try {
-        const aiClient = createAiClient()
-        const apiConfig = getTextGenerationConfig()
+        // 根据菜系智能选择模型：中文菜系用 DeepSeek，国际菜系用 Gemini
+        const { client: aiClient, config: apiConfig } = createAiClientByCuisine(cuisine.name)
 
         // 构建提示词
         let prompt = `${cuisine.prompt}
@@ -1761,5 +1778,104 @@ export const chatStream = async (
         if (onError) onError(err)
         else console.error('chatStream error:', err)
         throw err
+    }
+}
+
+/**
+ * 生成菜谱营养分析
+ * @param recipe 菜谱信息
+ * @returns Promise<NutritionAnalysis>
+ */
+export const generateNutritionAnalysis = async (recipe: Recipe): Promise<NutritionAnalysis> => {
+    try {
+        const aiClient = createAiClient()
+        const config = getTextGenerationConfig()
+
+        const prompt = `请为以下菜谱进行详细的营养分析：
+
+菜品名称：${recipe.name}
+菜系：${recipe.cuisine}
+食材：${recipe.ingredients.join('、')}
+烹饪时间：${recipe.cookingTime}分钟
+难度：${recipe.difficulty}
+
+请按照以下JSON格式返回营养分析结果：
+{
+  "nutrition": {
+    "calories": 数字（总卡路里，单位kcal）,
+    "protein": 数字（蛋白质，单位g）,
+    "carbs": 数字（碳水化合物，单位g）,
+    "fat": 数字（脂肪，单位g）,
+    "fiber": 数字（膳食纤维，单位g）,
+    "sodium": 数字（钠，单位mg）,
+    "sugar": 数字（糖，单位g）,
+    "vitaminC": 数字（维生素C，单位mg，可选）,
+    "calcium": 数字（钙，单位mg，可选）,
+    "iron": 数字（铁，单位mg，可选）
+  },
+  "healthScore": 数字（1-10健康评分）,
+  "balanceAdvice": ["营养建议1", "营养建议2", "营养建议3"],
+  "dietaryTags": ["标签1", "标签2"]（如：高蛋白、低脂、富含纤维等）,
+  "servingSize": "建议份量描述"
+}
+
+注意：
+1. 数值要根据实际食材和烹饪方式进行合理估算
+2. 健康评分考虑营养均衡、热量适中、少油少盐等因素
+3. 营养建议要具体实用，如搭配什么食物更均衡
+4. 只返回JSON，不要包含其他文字`
+
+        const response = await aiClient.post('/chat/completions', {
+            model: config.model,
+            messages: [
+                {
+                    role: 'system',
+                    content: '你是一位专业的营养师，擅长分析菜品的营养成分和健康价值。请根据菜谱信息，提供准确的营养分析。请严格按照JSON格式返回，不要包含任何其他文字。'
+                },
+                {
+                    role: 'user',
+                    content: prompt
+                }
+            ],
+            temperature: 0.5
+        })
+
+        // 解析响应
+        const content = response.data.choices?.[0]?.message?.content || ''
+        console.log('📊 营养分析原始响应:', content.substring(0, 200))
+
+        // 提取JSON
+        const jsonMatch = content.match(/\{[\s\S]*\}/)
+        if (!jsonMatch) {
+            throw new Error('无法解析营养分析响应')
+        }
+
+        const analysisData = JSON.parse(jsonMatch[0])
+
+        // 构建结果
+        const nutritionAnalysis: NutritionAnalysis = {
+            nutrition: {
+                calories: analysisData.nutrition?.calories || 300,
+                protein: analysisData.nutrition?.protein || 15,
+                carbs: analysisData.nutrition?.carbs || 30,
+                fat: analysisData.nutrition?.fat || 10,
+                fiber: analysisData.nutrition?.fiber || 3,
+                sodium: analysisData.nutrition?.sodium || 500,
+                sugar: analysisData.nutrition?.sugar || 5,
+                vitaminC: analysisData.nutrition?.vitaminC,
+                calcium: analysisData.nutrition?.calcium,
+                iron: analysisData.nutrition?.iron
+            },
+            healthScore: analysisData.healthScore || 7,
+            balanceAdvice: analysisData.balanceAdvice || ['营养搭配合理', '注意控制盐分摄入'],
+            dietaryTags: analysisData.dietaryTags || ['家常菜'],
+            servingSize: analysisData.servingSize || '1人份'
+        }
+
+        console.log('✅ 营养分析完成:', nutritionAnalysis)
+        return nutritionAnalysis
+    } catch (error) {
+        console.error('营养分析生成失败:', error)
+        throw new Error('营养分析生成失败，请稍后重试')
     }
 }

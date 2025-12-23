@@ -7,7 +7,21 @@ module.exports = {
     theme: {
         extend: {
             colors: {
-                // 主黄色系 - 参考图片的背景色
+                // 移动端深色主题
+                bg: {
+                    primary: '#0D0D0D',
+                    secondary: '#1A1A1A',
+                    card: '#242424',
+                    'card-hover': '#2E2E2E',
+                },
+                accent: {
+                    gold: '#D4A853',
+                    'gold-light': '#E8C885',
+                    orange: '#FF6B35',
+                    warm: '#FFB347',
+                    red: '#E53935',
+                },
+                // 主黄色系 - 保留兼容
                 yellow: {
                     50: '#fefce8',
                     100: '#fef3c7',
@@ -20,7 +34,7 @@ module.exports = {
                     800: '#92400e',
                     900: '#78350f',
                 },
-                // 粉色系 - 参考图片的头部色
+                // 粉色系
                 pink: {
                     50: '#fdf2f8',
                     100: '#fce7f3',
@@ -33,7 +47,7 @@ module.exports = {
                     800: '#9d174d',
                     900: '#831843',
                 },
-                // 黑色系 - 参考图片的标签色
+                // 黑色系
                 dark: {
                     50: '#f8fafc',
                     100: '#f1f5f9',
@@ -46,7 +60,7 @@ module.exports = {
                     800: '#1e293b',
                     900: '#0f172a',
                 },
-                // 保留中性色
+                // 中性色
                 neutral: {
                     50: '#fafaf9',
                     100: '#f5f5f4',
@@ -59,6 +73,14 @@ module.exports = {
                     800: '#292524',
                     900: '#1c1917',
                 }
+            },
+            borderRadius: {
+                'xl': '16px',
+                '2xl': '24px',
+            },
+            boxShadow: {
+                'glow': '0 0 20px rgba(212, 168, 83, 0.3)',
+                'glow-lg': '0 0 35px rgba(212, 168, 83, 0.5)',
             }
         },
     },

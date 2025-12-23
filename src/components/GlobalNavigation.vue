@@ -9,7 +9,7 @@
                         class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center border-2 border-[#0A0910]"
                         :class="{ 'rotate-logo': isLogoRotating }"
                     >
-                        <span class="text-white text-xl font-bold">饭</span>
+                        <span class="text-white text-xl font-bold">厨</span>
                     </div>
                     <div>
                         <div class="text-2xl font-black text-dark-800 tracking-wider">
@@ -126,7 +126,7 @@
                             class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center border-2 border-[#0A0910]"
                             :class="{ 'rotate-logo': isLogoRotating }"
                         >
-                            <span class="text-white text-lg font-bold">饭</span>
+                            <span class="text-white text-lg font-bold">厨</span>
                         </div>
                         <div>
                             <div class="text-lg font-black text-dark-800 tracking-wider">
@@ -256,7 +256,7 @@ const route = useRoute()
 const pageTitle = computed(() => {
     switch (route.path) {
         case '/':
-            return '一饭封神'
+            return '神厨志'
         case '/today-eat':
             return '今日吃啥'
         case '/table-design':
@@ -272,16 +272,16 @@ const pageTitle = computed(() => {
         case '/gallery':
             return '封神图鉴'
         case '/about':
-            return '关于一饭封神'
+            return '关于神厨志'
         default:
-            return '一饭封神'
+            return '神厨志'
     }
 })
 
 const pageSubtitle = computed(() => {
     switch (route.path) {
         case '/':
-            return '灶间有AI，顿顿米其林！'
+            return '记录每一道传奇美味！'
         case '/today-eat':
             return "盲盒美食：'绝了！' or '寄了！'"
         case '/table-design':
